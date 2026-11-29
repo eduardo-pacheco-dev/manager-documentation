@@ -7,7 +7,6 @@ import {
   Checkmark,
   Close,
   Document,
-  Grid,
   Home,
   Light,
   List,
@@ -34,8 +33,6 @@ import {
   SideNav,
   SideNavItems,
   SideNavLink,
-  SideNavMenu,
-  SideNavMenuItem,
   Theme,
 } from '@carbon/react';
 import { useAuth } from '../contexts/AuthContext';
@@ -140,6 +137,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const sidebarModules = modules.filter((module) => !module.system_link && module.section === 'sidebar');
   const groupedModules = modules.filter((module) => !module.system_link && module.section === 'modules');
+  const mainModules = [...sidebarModules, ...groupedModules];
   const systemLinks = modules.filter((module) => module.system_link);
   const themeIcon = preference === 'dark' ? Asleep : Light;
   const ThemeIcon = themeIcon;
@@ -237,34 +235,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
         )}
         <SideNavItems className="app-sidebar__items">
-          {sidebarModules.map((module) => (
+          {mainModules.map((module) => (
             <NavItem
               key={module.key}
               module={module}
               active={location.pathname === module.path || location.pathname.startsWith(`${module.path}/`)}
             />
           ))}
-          {groupedModules.length > 0 && (
-            <SideNavMenu
-              title="Módulos"
-              defaultExpanded
-              renderIcon={Grid}
-              isActive={groupedModules.some((module) => location.pathname === module.path || location.pathname.startsWith(`${module.path}/`))}
-            >
-              {groupedModules.map((module) => {
-                return (
-                  <SideNavMenuItem
-                    key={module.key}
-                    as={NavLink}
-                    to={module.path}
-                    isActive={location.pathname === module.path || location.pathname.startsWith(`${module.path}/`)}
-                  >
-                    {module.label}
-                  </SideNavMenuItem>
-                );
-              })}
-            </SideNavMenu>
-          )}
           <SideNavLink
             as={NavLink}
             to="/notifications"
