@@ -18,6 +18,9 @@ stop_on_error = true
 send_interrupt = true
 kill_delay = "500ms"
 
+[build.linux]
+entrypoint = ["./run-backend.sh"]
+
 [build.windows]
 entrypoint = ["cmd", "/c", "run-backend.cmd"]
 

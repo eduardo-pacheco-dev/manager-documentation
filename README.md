@@ -98,7 +98,15 @@ CREATE DATABASE documentation_center_go
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-O padrão de desenvolvimento é `DB_USER=root` e `DB_PASSWORD=admin` em `127.0.0.1:3306`. Ajuste em `apps/backend/.env` conforme seu ambiente.
+O padrão de desenvolvimento é `DB_USER=root` e `DB_PASSWORD=admin` em `127.0.0.1:3306`, usando o MariaDB do próprio sistema (sem Docker). No Ubuntu/Debian:
+
+```bash
+sudo apt install mariadb-server mariadb-client
+sudo systemctl enable --now mariadb
+sudo mariadb -e "ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD('admin'); CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED BY 'admin'; GRANT ALL PRIVILEGES ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION;"
+```
+
+Ajuste em `apps/backend/.env` conforme seu ambiente.
 
 ### Backend
 
@@ -127,7 +135,7 @@ cd apps/backend
 air -c .air.toml
 ```
 
-O Air recompila e reinicia o servidor automaticamente ao alterar arquivos em `apps/backend/` (Go e Markdown dos seeds). Na raiz, o script `run-backend.cmd` garante que o binário rode com working directory em `apps/backend/`, carregando `.env`, banco, uploads e seeds corretamente.
+O Air recompila e reinicia o servidor automaticamente ao alterar arquivos em `apps/backend/` (Go e Markdown dos seeds). Na raiz, o script `run-backend.sh` (Linux/macOS) ou `run-backend.cmd` (Windows) garante que o binário rode com working directory em `apps/backend/`, carregando `.env`, banco, uploads e seeds corretamente.
 
 O servidor inicia em `http://localhost:8080`. Na primeira execução:
 

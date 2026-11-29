@@ -12,6 +12,9 @@ stop_on_error = true
 send_interrupt = true
 kill_delay = "500ms"
 
+[build.linux]
+entrypoint = ["./tmp/server.exe"]
+
 [build.windows]
 entrypoint = ["tmp\\server.exe"]
 
