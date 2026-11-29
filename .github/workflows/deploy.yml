@@ -46,11 +46,11 @@ jobs:
       - name: Build backend
         working-directory: apps/backend
         run: |
-          mkdir -p ../package
+          mkdir -p ../../package
           CGO_ENABLED=0 GOOS=linux GOARCH=${{ matrix.arch }} \
-            go build -trimpath -ldflags="-s -w" -o ../package/server ./cmd/server
+            go build -trimpath -ldflags="-s -w" -o ../../package/server ./cmd/server
           CGO_ENABLED=0 GOOS=linux GOARCH=${{ matrix.arch }} \
-            go build -trimpath -ldflags="-s -w" -o ../package/createadmin ./cmd/createadmin
+            go build -trimpath -ldflags="-s -w" -o ../../package/createadmin ./cmd/createadmin
       - name: Package release
         run: |
           cp -r apps/frontend/dist package/static
