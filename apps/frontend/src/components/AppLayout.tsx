@@ -181,7 +181,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               iconDescription="Menu do usuário"
               renderIcon={UserProfile}
               direction="bottom"
+              size="lg"
               className="user-menu"
+              menuOptionsClass="user-menu__options"
             >
               <div className="user-menu__identity">
                 <strong>{user.full_name}</strong>
