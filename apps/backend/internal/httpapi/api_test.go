@@ -275,8 +275,17 @@ func TestDashboardPreferences(t *testing.T) {
 		t.Fatalf("dashboard status = %d", res.StatusCode)
 	}
 	hidden := payload["data"].(map[string]any)["hidden"].([]any)
-	if len(hidden) != 1 || hidden[0] != "core.users" {
-		t.Fatalf("unexpected hidden widgets: %v", hidden)
+	found := false
+	for _, id := range hidden {
+		if id == "core.users" {
+			found = true
+		}
+		if id == "work.center" {
+			t.Fatalf("work center must stay visible by default: %v", hidden)
+		}
+	}
+	if !found {
+		t.Fatalf("core.users should be hidden: %v", hidden)
 	}
 
 	res, payload = app.request(http.MethodPut, "/api/v1/dashboard/widgets/order", map[string]any{
@@ -298,6 +307,53 @@ func TestDashboardPreferences(t *testing.T) {
 	if res.StatusCode != http.StatusUnprocessableEntity {
 		t.Fatalf("invalid span should be 422, got %d", res.StatusCode)
 	}
+}
+
+func TestDashboardStartsWithWorkCenterOnly(t *testing.T) {
+	app := newTestApp(t)
+
+	visibleWidgets := func() []string {
+		res, payload := app.request(http.MethodGet, "/api/v1/dashboard", nil, "", nil)
+		if res.StatusCode != http.StatusOK {
+			t.Fatalf("dashboard status = %d", res.StatusCode)
+		}
+		data := payload["data"].(map[string]any)
+		hidden := map[string]bool{}
+		for _, id := range data["hidden"].([]any) {
+			hidden[id.(string)] = true
+		}
+		visible := []string{}
+		for _, item := range data["widgets"].([]any) {
+			id := item.(map[string]any)["id"].(string)
+			if !hidden[id] {
+				visible = append(visible, id)
+			}
+		}
+		return visible
+	}
+
+	visible := visibleWidgets()
+	if len(visible) != 1 || visible[0] != "work.center" {
+		t.Fatalf("new dashboard should show only work center, got %v", visible)
+	}
+
+	res, _ := app.request(http.MethodPut, "/api/v1/dashboard/widgets/core.users", map[string]any{"hidden": false}, app.csrf, nil)
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("add widget status = %d", res.StatusCode)
+	}
+	visible = visibleWidgets()
+	if len(visible) != 2 || !containsID(visible, "work.center") || !containsID(visible, "core.users") {
+		t.Fatalf("added widget should stay visible, got %v", visible)
+	}
+}
+
+func containsID(ids []string, target string) bool {
+	for _, id := range ids {
+		if id == target {
+			return true
+		}
+	}
+	return false
 }
 
 func TestNotifications(t *testing.T) {

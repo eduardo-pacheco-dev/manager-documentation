@@ -25,7 +25,7 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 			"greeting":      widgets.Greeting(user),
 			"date":          now.Format(time.RFC3339),
 			"widgets":       ordered,
-			"hidden":        user.DashboardHidden.OrEmpty(),
+			"hidden":        widgets.HiddenFor(user, available),
 			"order":         widgetIDs(ordered),
 			"spans":         spans,
 			"editing":       false,
@@ -66,7 +66,7 @@ func (s *Server) updateWidgetVisibility(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	hidden := user.DashboardHidden.OrEmpty()
+	hidden := widgets.HiddenFor(user, available)
 	result := make([]string, 0, len(hidden)+1)
 	for _, id := range hidden {
 		if id != widget.ID {

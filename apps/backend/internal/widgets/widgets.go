@@ -190,6 +190,22 @@ func Find(id string, available []Widget) (Widget, bool) {
 	return Widget{}, false
 }
 
+// HiddenFor returns the widget IDs that must not be shown on the dashboard.
+// Users that never customized their panel start with only the work center
+// widget; the remaining widgets stay available in the drawer to be added later.
+func HiddenFor(user models.User, available []Widget) []string {
+	if user.DashboardHidden.Valid {
+		return user.DashboardHidden.OrEmpty()
+	}
+	hidden := make([]string, 0, len(available))
+	for _, widget := range available {
+		if widget.ID != "work.center" {
+			hidden = append(hidden, widget.ID)
+		}
+	}
+	return hidden
+}
+
 // NormalizeOrder keeps known IDs in the requested order and appends any new
 // widgets at the end, preserving registry order.
 func NormalizeOrder(available []Widget, order []string) []string {
